@@ -174,6 +174,23 @@ The `endpointOptions` property allows you to customize RPC and REST endpoints fo
 </ChainProvider>
 ```
 
+#### Verify a Cosmos Hub endpoint pair
+
+`cosmoshub` is the configuration key. Both servers should report the mainnet chain ID `cosmoshub-4`. In the [Chain.Love](https://chain.love) Cosmos catalog, `Tendermint RPC (HTTP)` maps to `rpc` and `Cosmos (REST)` maps to `rest`.
+
+Set `RPC` and `REST` to the two base URLs in your shell. Check each one with `curl` and `jq` before changing the example above.
+
+```bash
+curl -fsS --max-time 10 -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"status","params":[]}' -- "$RPC" \
+  | jq -e '.error == null and .result.node_info.network == "cosmoshub-4"'
+
+curl -fsS --max-time 10 -- "${REST%/}/cosmos/base/tendermint/v1beta1/node_info" \
+  | jq -e '.default_node_info.network == "cosmoshub-4"'
+```
+
+Both commands should print `true`. If either check fails, confirm the network and API type for that URL. Keep private API keys out of browser code.
+
 ## Supporting EVM Chains
 
 You can add support for Ethereum-compatible chains by creating custom chain objects:
